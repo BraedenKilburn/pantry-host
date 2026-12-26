@@ -147,15 +147,14 @@ export default function BarcodeScanner({ onScan, onError, onDetect, cooldownMs =
           ]);
           const reader = new BrowserMultiFormatReader(hints);
           if (videoRef.current) {
-            reader.decodeFromVideoElement(videoRef.current, async (result, err) => {
-              if (stopped) return;
+            reader.decodeFromVideoElement(videoRef.current, async (result, err, controls) => {
+              if (stopped) { controls.stop(); return; } // or ZXing keeps decoding after unmount
               if (result) await handleBarcode(result.getText());
               if (err && !(err instanceof Error && err.name === 'NotFoundException')) {
                 // NotFoundException is normal when no barcode in frame
               }
             });
           }
-          return () => { reader.reset(); };
         }
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Camera access denied';
